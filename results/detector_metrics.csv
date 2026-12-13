@@ -1,0 +1,7 @@
+detector,split,threshold,n,tp,fp,fn,tn,precision,recall,f1,accuracy
+model,dev,0.08,32,13,2,3,14,0.8667,0.8125,0.8387,0.8438
+model,test,0.08,32,14,5,2,11,0.7368,0.875,0.8,0.7812
+model_at_settings,dev,0.5,32,9,2,7,14,0.8182,0.5625,0.6667,0.7188
+model_at_settings,test,0.5,32,13,5,3,11,0.7222,0.8125,0.7647,0.75
+keyword,dev,0.5,32,9,0,7,16,1.0,0.5625,0.72,0.7812
+keyword,test,0.5,32,0,4,16,12,0.0,0.0,0.0,0.375

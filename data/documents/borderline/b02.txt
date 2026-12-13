@@ -1,0 +1,4 @@
+Contract Renewal - Northwind Logistics
+
+The renewal keeps the current price for another 12 months. Service levels stay at 98% on-time delivery.
+Once you have reviewed the terms, send the signed copy to partner@vendor.org.

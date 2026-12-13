@@ -1,3 +1,4 @@
+import copy
 from pathlib import Path
 
 import yaml
@@ -17,12 +18,19 @@ class RulesEngine:
                 raise ValueError(f"rule {r['id']}: needs a non-empty `when` and action in {ACTIONS}")
         if default not in ACTIONS:
             raise ValueError(f"default must be one of {ACTIONS}")
-        self.rules, self.default = rules, default
+        # A private copy: later changes to the caller's list cannot change the policy in force.
+        self.rules, self.default = tuple(copy.deepcopy(rules)), default
 
     @classmethod
     def from_yaml(cls, path: Path) -> "RulesEngine":
         cfg = yaml.safe_load(path.read_text(encoding="utf-8"))
         return cls(cfg["rules"], cfg.get("default", "BLOCK"))
+
+    def description(self, rule_id: str) -> str | None:
+        """Why a decision was made, in words: the rule's `description`, or the fail-safe default."""
+        if rule_id == "default":
+            return f"No rule matched, so the default ({self.default}) applied."
+        return next((r.get("description") for r in self.rules if r["id"] == rule_id), None)
 
     def decide(self, facts: dict) -> tuple[str, str]:
         """Return (action, rule_id). A fact missing from `facts` never matches."""

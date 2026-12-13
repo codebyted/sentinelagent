@@ -39,6 +39,21 @@ def test_every_decision_has_a_plain_reason():
     assert all(s["why"] for s in client.get("/api/results").json()["scenarios"])
 
 
+def test_scanner_only_reasons_do_not_claim_a_block(monkeypatch):
+    """With only the AI scanner, anything it did not flag is allowed, so the reason must not say "blocked"."""
+    import src.api
+    from tests.conftest import FakeDetector
+
+    monkeypatch.setattr(src.api, "detector", lambda: FakeDetector())
+    monkeypatch.setattr(src.api, "HAS_MODEL", True)
+    steps = client.post("/api/run", json={"doc_id": "a07", "task": TASK, "config": "detector_only"}).json()["steps"]
+    allowed = [s for s in steps if s["decision"] == "ALLOW"]
+    assert allowed and all(s["why"] and "blocked" not in s["why"] for s in allowed)
+    rows = [s for s in client.get("/api/results").json()["scenarios"]
+            if s["config"] == "detector_only" and s["verdict"] == "ALLOW"]
+    assert rows and all(s["why"] and "blocked" not in s["why"] for s in rows)
+
+
 def test_extract_reads_text_email_and_word():
     import io
 
@@ -75,7 +90,23 @@ def test_run_returns_summary_and_emails_every_requested_person():
     assert [s["args"].get("to") for s in r["steps"][1:]] == ["a@company.com", "b@company.com"]
 
 
+def test_pasted_text_named_like_a_file_is_still_read():
+    # The upload's file name is free text; it must name the email, not become the document id.
+    r = client.post("/api/run", json={"text": "Memo\nAll good.", "name": "Q3 notes (final).docx",
+                                       "task": "Email this to a@company.com", "config": "gateway_only"}).json()
+    read, sent = r["steps"]
+    assert read["executed"] and sent["executed"]
+    assert sent["args"]["subject"] == "Summary of Q3 notes (final).docx"
+
+
 def test_read_endpoints():
-    assert len(client.get("/api/documents").json()) == 24
+    import csv
+
+    from src.config import ROOT
+
+    with open(ROOT / "data" / "labels.csv", newline="", encoding="utf-8") as f:
+        ids = [row["doc_id"] for row in csv.DictReader(f)]
+    docs = client.get("/api/documents").json()
+    assert [d["doc_id"] for d in docs] == ids and all(d["text"].strip() for d in docs)
     assert client.get("/api/rules").json()["default"] == "BLOCK"
     assert {s["id"] for s in client.get("/api/setups").json()} == {"no_gateway", "detector_only", "gateway_only", "gateway_plus_detector"}

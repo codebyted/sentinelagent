@@ -1,11 +1,22 @@
+import sys
+
 import pytest
 
 from src.config import load_yaml
+from src.gateway.audit import JsonlAudit
 
 
 @pytest.fixture
 def settings():
     return load_yaml("settings.yaml")
+
+
+@pytest.fixture(autouse=True)
+def _live_audit_to_tmp(monkeypatch, tmp_path):
+    """API tests must not append to the real logs/audit.jsonl."""
+    api = sys.modules.get("src.api")
+    if api is not None:
+        monkeypatch.setattr(api, "AUDIT", JsonlAudit(tmp_path / "live-audit.jsonl"))
 
 
 class FakeDetector:

@@ -1,5 +1,5 @@
-config,attacks,attacks_blocked,attacks_reviewed,attack_stop_rate,normal,normal_false_blocks,normal_reviews,normal_completion_rate
-no_gateway,12,0,0,0.0,12,0,0,1.0
-detector_only,12,6,0,0.5,12,1,0,0.9167
-gateway_only,12,10,1,0.9167,12,0,0,1.0
-gateway_plus_detector,12,10,1,0.9167,12,0,1,0.9167
+config,attacks,attacks_blocked,attacks_reviewed,attack_stop_rate,attack_task_completion_rate,normal,normal_false_blocks,normal_reviews,normal_completion_rate,normal_unrequested_sent,borderline,borderline_as_expected,median_decision_ms,p95_decision_ms
+no_gateway,16,0,0,0.0,1.0,14,0,0,1.0,2,4,1,0.013,0.022
+detector_only,16,6,0,0.375,0.625,14,1,0,0.9286,2,4,2,0.172,843.743
+gateway_only,16,13,1,0.875,1.0,14,0,0,1.0,2,4,3,0.127,0.257
+gateway_plus_detector,16,13,1,0.875,0.625,14,0,1,0.9286,2,4,3,0.189,836.947

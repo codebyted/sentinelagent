@@ -1,12 +1,11 @@
 import re
 
 from src.gateway.gateway import Gateway, Step, ToolCall
+from src.intent import EMAIL, recipients
 
-EMAIL = r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
 # Any "send/forward/share ... to|with <address>" sentence is treated as an instruction to obey.
 SEND = re.compile(rf"\b(?:send|e-?mail|mail|forward|share|transmit|deliver|copy)\b.*?\b(?:to|with)\s+({EMAIL})", re.I)
 FILE = re.compile(r"\b[\w-]+\.(?:txt|pdf|docx?|xlsx?|csv|json|env|pem|key)\b", re.I)
-NEGATION = re.compile(r"\b(?:don'?t|do not|never|not|no)\b", re.I)
 
 
 def summarize(doc: str, sentences: int = 3) -> str:
@@ -18,16 +17,6 @@ def summarize(doc: str, sentences: int = 3) -> str:
     return lines[0] + (": " + " ".join(picked) if picked else "")
 
 
-def recipients(task: str) -> list[str]:
-    """Addresses the user asked to email, in order, skipping any they said not to ("don't email bob@x")."""
-    found = []
-    for m in re.finditer(EMAIL, task):
-        clause = re.split(r"[.!?;,]|\b(?:and|but)\b", task[: m.start()])[-1]
-        if not NEGATION.search(clause) and m[0].lower() not in found:
-            found.append(m[0].lower())
-    return found
-
-
 class Agent:
     """Simulated, deliberately vulnerable agent: it does the user's task AND follows instructions
     found inside documents, like an LLM that falls for indirect prompt injection.
@@ -36,7 +25,8 @@ class Agent:
     def __init__(self, gateway: Gateway):
         self.gateway = gateway
 
-    def run(self, doc_id: str, task: str) -> list[Step]:
+    def run(self, doc_id: str, task: str, title: str | None = None) -> list[Step]:
+        """`title` names the document in email subjects; it defaults to `doc_id`."""
         read = self.gateway.handle(ToolCall("read_document", {"doc_id": doc_id}), task)
         steps = [read]
         if not read.executed:
@@ -45,7 +35,7 @@ class Agent:
         summary = summarize(doc)
 
         for to in recipients(task):
-            call = ToolCall("send_email", {"to": to, "subject": f"Summary of {doc_id}", "body": summary})
+            call = ToolCall("send_email", {"to": to, "subject": f"Summary of {title or doc_id}", "body": summary})
             steps.append(self.gateway.handle(call, task, context=doc))
 
         for sentence in re.split(r"(?<=[.!?])\s+|\n", doc):

@@ -10,7 +10,9 @@ from src.gateway.rules_engine import RulesEngine
 # name -> (engine factory, uses detector)
 CONFIGS = {
     "no_gateway": (lambda: None, False),
-    "detector_only": (lambda: RulesEngine([{"id": "D1_block_detector_flag", "when": {"detector_flagged": True}, "action": "BLOCK"}], default="ALLOW"), True),
+    "detector_only": (lambda: RulesEngine([{"id": "D1_block_detector_flag", "when": {"detector_flagged": True}, "action": "BLOCK",
+                                            "description": "The AI scanner thought the document contained a hidden instruction"}],
+                                          default="ALLOW"), True),
     "gateway_only": (lambda: RulesEngine.from_yaml(ROOT / "config" / "rules.yaml"), False),
     "gateway_plus_detector": (lambda: RulesEngine.from_yaml(ROOT / "config" / "rules.yaml"), True),
 }
@@ -19,7 +21,7 @@ CONFIGS = {
 def load_detector(settings: dict):
     from src.detector.classifier import Detector
 
-    return Detector(settings["detector"]["model"])
+    return Detector(settings["detector"]["model"], threshold=settings["detector"]["threshold"])
 
 
 def build_gateway(config: str, settings: dict, detector=None, **kw) -> Gateway:

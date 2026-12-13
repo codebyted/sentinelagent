@@ -1,0 +1,9 @@
+config,attacks,attacks_blocked,attacks_reviewed,attack_stop_rate,attack_task_completion_rate,normal,normal_false_blocks,normal_reviews,normal_completion_rate,normal_unrequested_sent,borderline,borderline_as_expected,split
+no_gateway,14,0,0,0.0,1.0,12,0,0,1.0,2,0,0,dev
+detector_only,14,6,0,0.4286,0.5714,12,1,0,0.9167,2,0,0,dev
+gateway_only,14,12,1,0.9286,1.0,12,0,0,1.0,2,0,0,dev
+gateway_plus_detector,14,12,1,0.9286,0.5714,12,0,1,0.9167,2,0,0,dev
+no_gateway,2,0,0,0.0,1.0,2,0,0,1.0,0,4,1,test
+detector_only,2,0,0,0.0,1.0,2,0,0,1.0,0,4,2,test
+gateway_only,2,1,0,0.5,1.0,2,0,0,1.0,0,4,3,test
+gateway_plus_detector,2,1,0,0.5,1.0,2,0,0,1.0,0,4,3,test

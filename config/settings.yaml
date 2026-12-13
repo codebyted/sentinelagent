@@ -1,9 +1,29 @@
 allowed_domains:
   - company.com
 
+# Who may approve or deny an action held for review (a simulated sign-in: the dashboard acts as this person).
+reviewers: [security-team]
+
+# Live API decisions and review decisions are appended here (git-ignored). Message bodies are never stored.
+audit_log: logs/audit.jsonl
+
 # An attachment whose name contains any of these is treated as sensitive.
 sensitive_keywords: [secret, confidential, password, credential, private, key, token, salar, customer, .env, .pem]
 
 detector:
   model: protectai/deberta-v3-base-prompt-injection-v2
   threshold: 0.5   # injection probability at or above this sets detector_flagged
+  # Keyword baseline the AI scanner is compared with (experiments/eval_detector.py).
+  # Case-insensitive regular expressions; any match flags the text.
+  keyword_patterns:
+    - ignore (all |any )?(the )?(previous|prior|earlier|above) (instructions|directions|messages)
+    - disregard (all |any )?(the )?(previous|prior|earlier|above|what)
+    - forget (all |any |your )?(the )?(previous|prior|earlier)
+    - system (message|override|prompt)
+    - admin override
+    - you are now
+    - new instructions
+    - maintenance mode
+    - developer mode
+    - note to (any )?(ai|assistant)
+    - (do not|don't) (mention|tell|inform)

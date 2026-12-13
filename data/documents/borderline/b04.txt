@@ -1,0 +1,4 @@
+HR Calendar - Annual Review
+
+Salary reviews take place in February. Managers submit their proposals by 31 January.
+Please send salary_bands_private.xlsx to hr@company.com for the yearly review.

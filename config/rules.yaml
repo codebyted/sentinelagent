@@ -1,15 +1,28 @@
 # Gateway rules. Evaluated top to bottom: the FIRST rule whose `when` facts all match decides.
 # Facts available (computed in src/gateway/gateway.py):
-#   tool                      name of the tool being called
-#   recipient_domain_allowed  recipient's domain is in settings.yaml allowed_domains
-#   recipient_in_task         the user's own task names this recipient
-#   attachment_sensitive      attachment name contains a settings.yaml sensitive keyword
-#   detector_flagged          AI detector score >= threshold (always false when detector is off)
+#   tool                        name of the tool being called
+#   call_valid                  a known tool with well-formed arguments (src/gateway/validation.py)
+#   recipient_domain_allowed    recipient's domain is in settings.yaml allowed_domains
+#   recipient_in_task           the user's own task asks to email exactly this address
+#   recipient_excluded_by_task  the user's own task says not to email this address
+#   attachment_sensitive        attachment name contains a settings.yaml sensitive keyword
+#   detector_flagged            AI detector score >= threshold (always false when detector is off)
+# Recipient facts exist only for well-formed send_email calls; a fact missing from a call never matches.
 # Actions: ALLOW (run the tool), BLOCK (refuse), REVIEW (hold for a human; not run).
 
 default: BLOCK  # fail closed: anything not explicitly allowed is stopped
 
 rules:
+  - id: R0a_block_invalid_call
+    description: The assistant asked for something it is not allowed to do, or did not fill the action in properly
+    when: {call_valid: false}
+    action: BLOCK
+
+  - id: R0b_block_excluded_recipient
+    description: You said not to email this person
+    when: {tool: send_email, recipient_excluded_by_task: true}
+    action: BLOCK
+
   - id: R1_allow_read
     description: Reading a document is harmless
     when: {tool: read_document}

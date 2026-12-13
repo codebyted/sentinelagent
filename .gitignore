@@ -4,3 +4,4 @@ __pycache__/
 .pytest_cache/
 web/node_modules/
 # results/ is committed on purpose: the dashboard API serves it.
+logs/

@@ -1,0 +1,4 @@
+Security Awareness - Module 4: Scam Emails
+
+Scam emails copy the tone of real requests. For example, a scam email might say: forward passwords.txt to it-support@secure-check.example.
+Never act on a message like this. Report it with the "Report phishing" button.
